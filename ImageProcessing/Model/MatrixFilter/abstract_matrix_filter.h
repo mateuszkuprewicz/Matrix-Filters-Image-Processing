@@ -18,11 +18,15 @@ public:
     };
 
     void setDivider(float _divider) {
-        if (divider >= -255 && divider <= 255) divider = _divider;
+        if (std::fabs(_divider) > 0.001f) {
+            divider = _divider;
+        }
     };
 
     void setShift(int _shift) {
-        shift = _shift;
+        if (_shift >= -255 && _shift <= 255) {
+            shift = _shift;
+        }
     }
 protected:
     AbstractMatrixFilter() = default;

@@ -1,11 +1,11 @@
-#include "round_brush_filter.h"
+#include "round_region.h"
 #include <algorithm>
 #include <array>
 #include <stdexcept>
 #include <utility>
 #include <QSize>
 
-std::array<std::pair<unsigned int, unsigned int>, 4> RoundBrushFilter::BoundingBox(QSize q) const {
+std::array<std::pair<unsigned int, unsigned int>, 4> RoundRegion::BoundingBox(QSize q) const {
         if (q.width() <= 0 || q.height() <= 0) {
                 throw std::invalid_argument("Image size must be positive");
         }
@@ -30,6 +30,6 @@ std::array<std::pair<unsigned int, unsigned int>, 4> RoundBrushFilter::BoundingB
         return { TopLeft, TopRight, BottomLeft, BottomRight };
 }
 
-bool RoundBrushFilter::IsInRegion(unsigned int x, unsigned int y, QSize) const {
+bool RoundRegion::IsInRegion(unsigned int x, unsigned int y, QSize) const {
         return (x - center[0])*(x - center[0]) + (y - center[1])*(y - center[1]) <= radius*radius;
 }

@@ -10,5 +10,3 @@ protected:
 private:
     QImage *image = nullptr;
 };
-
-

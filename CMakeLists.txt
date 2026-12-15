@@ -22,10 +22,10 @@ add_executable(ImageFilters main.cpp
         ImageProcessing/Model/histogram.cpp
         ImageProcessing/Model/histogram.h
         ImageProcessing/Model/FilterRange/i_filter_region.h
-        ImageProcessing/Model/FilterRange/round_brush_filter.cpp
-        ImageProcessing/Model/FilterRange/round_brush_filter.h
-        ImageProcessing/Model/FilterRange/whole_image_filter.cpp
-        ImageProcessing/Model/FilterRange/whole_image_filter.h
+        ImageProcessing/Model/FilterRange/round_region.cpp
+        ImageProcessing/Model/FilterRange/round_region.h
+        ImageProcessing/Model/FilterRange/whole_image_region.cpp
+        ImageProcessing/Model/FilterRange/whole_image_region.h
         ImageProcessing/Model/MatrixFilter/abstract_matrix_filter.h
         ImageProcessing/Model/MatrixFilter/identity_matrix_filter.h
         ImageProcessing/Model/MatrixFilter/blur_matrix_filter.h

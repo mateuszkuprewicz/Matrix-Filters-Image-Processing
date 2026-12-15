@@ -1,6 +1,6 @@
-#include "whole_image_filter.h"
+#include "whole_image_region.h"
 
-std::array<std::pair<unsigned int, unsigned int>, 4> WholeImageFilter::BoundingBox(QSize q) const {
+std::array<std::pair<unsigned int, unsigned int>, 4> WholeImageRegion::BoundingBox(QSize q) const {
     if (q.width() <= 0 || q.height() <= 0) {
         throw std::invalid_argument("Image size must be positive");
     }
@@ -13,6 +13,6 @@ std::array<std::pair<unsigned int, unsigned int>, 4> WholeImageFilter::BoundingB
     return { TopLeft, TopRight, BottomLeft, BottomRight };
 }
 
-bool WholeImageFilter::IsInRegion(unsigned int x, unsigned int y, QSize q) const {
+bool WholeImageRegion::IsInRegion(unsigned int x, unsigned int y, QSize q) const {
     return true;
 }
