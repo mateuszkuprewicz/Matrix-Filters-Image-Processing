@@ -14,6 +14,7 @@
 #include <QDoubleSpinBox>
 #include <QCheckBox>
 #include <QPushButton>
+#include "../consts.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     QMenu *file = menuBar()->addMenu("&File");
@@ -42,10 +43,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     auto *stack = new QStackedWidget(central);
     stack->setFixedWidth(GraphSize.width());
 
-    lightness_histogram = std::make_unique<QPixmap>(GraphSize);
+    lightness_histogram = std::make_unique<QImage>(GraphSize, QImage::Format_RGB32);
     lightness_histogram->fill(Qt::white);
     auto *lightness_label = new QLabel("Lightness histogram", central);
-    lightness_label->setPixmap(*lightness_histogram);
+    lightness_label->setPixmap(QPixmap::fromImage(*lightness_histogram));
     lightness_label->setFixedSize(GraphSize);
     auto *lightnessPage = new QWidget(stack);
     auto *lightnessLayout = new QVBoxLayout(lightnessPage);
@@ -54,22 +55,22 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     lightnessLayout->setContentsMargins(0, 0, 0, 0);
     stack->addWidget(lightnessPage);
 
-    red_histogram = std::make_unique<QPixmap>(GraphSize);
+    red_histogram = std::make_unique<QImage>(GraphSize, QImage::Format_RGB32);
     red_histogram->fill(Qt::white);
     auto *r_label = new QLabel("Redness histogram", central);
-    r_label->setPixmap(*red_histogram);
+    r_label->setPixmap(QPixmap::fromImage(*red_histogram));
     r_label->setFixedSize(GraphSize);
 
-    green_histogram = std::make_unique<QPixmap>(GraphSize);
+    green_histogram = std::make_unique<QImage>(GraphSize, QImage::Format_RGB32);
     green_histogram->fill(Qt::white);
     auto *g_label = new QLabel("Lorem ipsum", central);
-    g_label->setPixmap(*green_histogram);
+    g_label->setPixmap(QPixmap::fromImage(*green_histogram));
     g_label->setFixedSize(GraphSize);
 
-    blue_histogram = std::make_unique<QPixmap>(GraphSize);
+    blue_histogram = std::make_unique<QImage>(GraphSize, QImage::Format_RGB32);
     blue_histogram->fill(Qt::white);
     auto *b_label = new QLabel("Lorem ipsum", central);
-    b_label->setPixmap(*blue_histogram);
+    b_label->setPixmap(QPixmap::fromImage(*blue_histogram));
     b_label->setFixedSize(GraphSize);
     auto *rgbPage = new QWidget(stack);
     auto *rgbLayout = new QVBoxLayout(rgbPage);
@@ -198,6 +199,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     check_divider->setChecked(true);
     divider_widget->setDisabled(true);
+
+    connect(filters_group, &QButtonGroup::buttonToggled, divider_widget, [check_divider](){check_divider->setChecked(true);});
     connect(check_divider, &QCheckBox::toggled, divider_widget, &QWidget::setDisabled);
 
     right_vbox->addLayout(temp_hbox);

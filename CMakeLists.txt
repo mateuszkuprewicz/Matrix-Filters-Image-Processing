@@ -18,23 +18,26 @@ add_executable(ImageFilters main.cpp
         View/main_window.h
         View/image_window.cpp
         View/image_window.h
-        ImageProcessing/input_data.h
-        ImageProcessing/output_data.cpp
-        ImageProcessing/output_data.h
-        ImageProcessing/histogram.cpp
-        ImageProcessing/histogram.h
-        ImageProcessing/FilterRange/i_filter_region.h
-        ImageProcessing/FilterRange/round_brush_filter.cpp
-        ImageProcessing/FilterRange/round_brush_filter.h
-        ImageProcessing/FilterRange/whole_image_filter.cpp
-        ImageProcessing/FilterRange/whole_image_filter.h
-        ImageProcessing/MatrixFilter/abstract_matrix_filter.h
-        ImageProcessing/MatrixFilter/identity_matrix_filter.h
-        ImageProcessing/MatrixFilter/blur_matrix_filter.h
-        ImageProcessing/MatrixFilter/sharpening_matrix_filter.h
-        ImageProcessing/MatrixFilter/bas_relief_matrix_filter.h
-        ImageProcessing/MatrixFilter/edge_detection_matrix_filter.h
-        ImageProcessing/MatrixFilter/own_matrix_filter.h
+        ImageProcessing/Controller/output_data.h
+        ImageProcessing/Model/histogram.cpp
+        ImageProcessing/Model/histogram.h
+        ImageProcessing/Model/FilterRange/i_filter_region.h
+        ImageProcessing/Model/FilterRange/round_brush_filter.cpp
+        ImageProcessing/Model/FilterRange/round_brush_filter.h
+        ImageProcessing/Model/FilterRange/whole_image_filter.cpp
+        ImageProcessing/Model/FilterRange/whole_image_filter.h
+        ImageProcessing/Model/MatrixFilter/abstract_matrix_filter.h
+        ImageProcessing/Model/MatrixFilter/identity_matrix_filter.h
+        ImageProcessing/Model/MatrixFilter/blur_matrix_filter.h
+        ImageProcessing/Model/MatrixFilter/sharpening_matrix_filter.h
+        ImageProcessing/Model/MatrixFilter/bas_relief_matrix_filter.h
+        ImageProcessing/Model/MatrixFilter/edge_detection_matrix_filter.h
+        ImageProcessing/Model/MatrixFilter/own_matrix_filter.h
+        ImageProcessing/Controller/image_processing_facade.cpp
+        ImageProcessing/Controller/image_processing_facade.h
+        ImageProcessing/Controller/Filters/filter.cpp
+        ImageProcessing/Controller/Filters/filter.h
+        consts.h
 )
 target_link_libraries(ImageFilters
         Qt::Core
