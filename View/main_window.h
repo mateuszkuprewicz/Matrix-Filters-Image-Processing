@@ -1,6 +1,7 @@
 #pragma once
 #include <QApplication>
 #include <QMainWindow>
+#include <QPoint>
 
 class ImageWindow;
 
@@ -16,5 +17,6 @@ private:
     std::unique_ptr<QImage> green_histogram = nullptr;
     std::unique_ptr<QImage> blue_histogram = nullptr;
     std::unique_ptr<QImage> lightness_histogram = nullptr;
-};
 
+    QPoint region_center = QPoint(0, 0);
+};

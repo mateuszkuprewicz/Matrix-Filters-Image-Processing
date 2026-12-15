@@ -113,9 +113,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     auto *slider = new QSlider(Qt::Horizontal , central);
     slider->setEnabled(false);
     slider->setFixedWidth(GraphSize.width());
+    slider->setMaximum(500);
     temp_hbox->addWidget(slider);
     auto *label = new QLabel("0", central);
-    label->setFixedWidth(20);
+    label->setFixedWidth(30);
     temp_hbox->addWidget(label);
     right_vbox->addLayout(temp_hbox);
 
@@ -123,6 +124,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     qOverload<int>(&QLabel::setNum));
 
     connect(round_brush_button, &QRadioButton::toggled, slider, &QSlider::setEnabled);
+    connect(round_brush_button, &QRadioButton::toggled, image_window, &ImageWindow::setShowRegion);
+    connect(slider, &QSlider::valueChanged, image_window, &ImageWindow::setRegionRadius);
+    connect(image_window, &ImageWindow::centerChanged, this, [this](const QPoint &center) {
+        region_center = center;
+    });
 
     // Matrix filter selection
     auto *filter_selection = new QLabel("Matrix Filter Selection");
@@ -222,5 +228,7 @@ void MainWindow::openImage() {
     if (!file_name.isNull()) {
         image = std::make_unique<QImage>(file_name);
         image_window->setImage(image.get());
+        region_center = QPoint(image->width() / 2, image->height() / 2);
+        image_window->setRegionCenter(region_center);
     }
 }
