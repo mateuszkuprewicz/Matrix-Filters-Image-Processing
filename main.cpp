@@ -2,12 +2,12 @@
 #include <QMainWindow>
 #include <QPushButton>
 
-#include "main_window.h"
+#include "View/main_window.h"
 
 int main(int argc, char *argv[]) {
     QApplication a(argc, argv);
     QMainWindow *window = new MainWindow();
-    window->resize(1280, 960);
+    window->resize(1280, 720);
     window->show();
     return QApplication::exec();
 }

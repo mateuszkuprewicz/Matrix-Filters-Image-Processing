@@ -14,10 +14,10 @@ find_package(Qt6 COMPONENTS
         REQUIRED)
 
 add_executable(ImageFilters main.cpp
-        main_window.cpp
-        main_window.h
-        image_window.cpp
-        image_window.h)
+        View/main_window.cpp
+        View/main_window.h
+        View/image_window.cpp
+        View/image_window.h)
 target_link_libraries(ImageFilters
         Qt::Core
         Qt::Gui

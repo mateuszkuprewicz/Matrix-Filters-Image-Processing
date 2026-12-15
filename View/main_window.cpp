@@ -1,0 +1,223 @@
+#include "main_window.h"
+#include "image_window.h"
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QMenuBar>
+#include <QScrollArea>
+#include <QFileDialog>
+#include <QLabel>
+#include <QStackedWidget>
+#include <QRadioButton>
+#include <QButtonGroup>
+#include <QSpinBox>
+#include <QDoubleSpinBox>
+#include <QCheckBox>
+#include <QPushButton>
+
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
+    QMenu *file = menuBar()->addMenu("&File");
+    auto *open = new QAction("&Open", this);
+    file->addAction(open);
+
+    auto *central = new QWidget(this);
+    auto *hbox = new QHBoxLayout(central);
+    auto *scrollArea = new QScrollArea(central);
+
+    image_window = new ImageWindow(scrollArea);
+    scrollArea->setWidget(image_window);
+    hbox->addWidget(scrollArea);
+    setCentralWidget(central);
+
+    connect(open, &QAction::triggered, this, &MainWindow::openImage);
+
+    // graphs
+    auto *left_vbox = new QVBoxLayout();
+
+    auto *combo = new QComboBox(central);
+    combo->setFixedWidth(GraphSize.width());
+    combo->addItem("Lightness");
+    combo->addItem("RGB");
+
+    auto *stack = new QStackedWidget(central);
+    stack->setFixedWidth(GraphSize.width());
+
+    lightness_histogram = std::make_unique<QPixmap>(GraphSize);
+    lightness_histogram->fill(Qt::white);
+    auto *lightness_label = new QLabel("Lightness histogram", central);
+    lightness_label->setPixmap(*lightness_histogram);
+    lightness_label->setFixedSize(GraphSize);
+    auto *lightnessPage = new QWidget(stack);
+    auto *lightnessLayout = new QVBoxLayout(lightnessPage);
+    lightnessLayout->addWidget(lightness_label);
+    lightnessLayout->addStretch();
+    lightnessLayout->setContentsMargins(0, 0, 0, 0);
+    stack->addWidget(lightnessPage);
+
+    red_histogram = std::make_unique<QPixmap>(GraphSize);
+    red_histogram->fill(Qt::white);
+    auto *r_label = new QLabel("Redness histogram", central);
+    r_label->setPixmap(*red_histogram);
+    r_label->setFixedSize(GraphSize);
+
+    green_histogram = std::make_unique<QPixmap>(GraphSize);
+    green_histogram->fill(Qt::white);
+    auto *g_label = new QLabel("Lorem ipsum", central);
+    g_label->setPixmap(*green_histogram);
+    g_label->setFixedSize(GraphSize);
+
+    blue_histogram = std::make_unique<QPixmap>(GraphSize);
+    blue_histogram->fill(Qt::white);
+    auto *b_label = new QLabel("Lorem ipsum", central);
+    b_label->setPixmap(*blue_histogram);
+    b_label->setFixedSize(GraphSize);
+    auto *rgbPage = new QWidget(stack);
+    auto *rgbLayout = new QVBoxLayout(rgbPage);
+    rgbLayout->addWidget(r_label);
+    rgbLayout->addWidget(g_label);
+    rgbLayout->addWidget(b_label);
+    rgbLayout->addStretch();
+    rgbLayout->setContentsMargins(0, 0, 0, 0);
+
+    stack->addWidget(rgbPage);
+
+    left_vbox->addWidget(combo);
+    left_vbox->addSpacing(10);
+    left_vbox->addWidget(stack);
+
+    connect(combo, &QComboBox::currentIndexChanged,
+        stack, &QStackedWidget::setCurrentIndex);
+
+    hbox->addLayout(left_vbox);
+    hbox->addSpacing(20);
+
+    // controls
+
+    //Filter application range
+    auto *right_vbox = new QVBoxLayout();
+    auto *filter_application_info = new QLabel("Filter application range", central);
+    auto *full_image_button = new QRadioButton("&Full", central);
+    full_image_button->setChecked(true);
+    auto *round_brush_button = new QRadioButton("&Round", central);
+    auto *filter_application_group = new QButtonGroup(central);
+    filter_application_group->addButton(full_image_button);
+    filter_application_group->addButton(round_brush_button);
+
+    right_vbox->addWidget(filter_application_info);
+    right_vbox->addWidget(full_image_button);
+    right_vbox->addWidget(round_brush_button);
+
+    auto *temp_hbox = new QHBoxLayout();
+
+    auto *slider = new QSlider(Qt::Horizontal , central);
+    slider->setEnabled(false);
+    slider->setFixedWidth(GraphSize.width());
+    temp_hbox->addWidget(slider);
+    auto *label = new QLabel("0", central);
+    label->setFixedWidth(20);
+    temp_hbox->addWidget(label);
+    right_vbox->addLayout(temp_hbox);
+
+    connect(slider, &QSlider::valueChanged, label,
+    qOverload<int>(&QLabel::setNum));
+
+    connect(round_brush_button, &QRadioButton::toggled, slider, &QSlider::setEnabled);
+
+    // Matrix filter selection
+    auto *filter_selection = new QLabel("Matrix Filter Selection");
+    auto *filters_group = new QButtonGroup(central);
+    auto *identity = new QRadioButton("Identity", central);
+    auto *blur = new QRadioButton("Blur", central);
+    auto *sharpening = new QRadioButton("Sharpening", central);
+    auto *bas_relief = new QRadioButton("Bas-Relief", central);
+    auto *edge_detection = new QRadioButton("Edge Detection", central);
+    auto *own = new QRadioButton("Own", central);
+
+    filters_group->addButton(identity);
+    filters_group->addButton(blur);
+    filters_group->addButton(sharpening);
+    filters_group->addButton(bas_relief);
+    filters_group->addButton(edge_detection);
+    filters_group->addButton(own);
+
+    right_vbox->addSpacing(20);
+    right_vbox->addWidget(filter_selection);
+    right_vbox->addWidget(identity);
+    right_vbox->addWidget(blur);
+    right_vbox->addWidget(sharpening);
+    right_vbox->addWidget(bas_relief);
+    right_vbox->addWidget(edge_detection);
+    right_vbox->addWidget(own);
+
+    identity->toggle();
+
+    auto *own_matrix_widget = new QWidget(central);
+    auto *own_matrix_grid = new QGridLayout(own_matrix_widget);
+    QDoubleSpinBox *temp;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            temp = new QDoubleSpinBox(own_matrix_widget);
+            temp->setRange(-100.0f, 100.0f);
+            temp->setSingleStep(0.01f);
+            temp->setValue(1.00f);
+            own_matrix_grid->addWidget(temp,i,j);
+        }
+    }
+    right_vbox->addWidget(own_matrix_widget);
+    own_matrix_widget->setEnabled(false);
+    connect(own, &QRadioButton::toggled, own_matrix_widget, &QWidget::setEnabled);
+
+    // shift control
+    right_vbox->addSpacing(20);
+    temp_hbox = new QHBoxLayout();
+    temp_hbox->addWidget(new QLabel("Shift"));
+    auto *shift_spin_box = new QSpinBox(central);
+    shift_spin_box->setRange(-255,255);
+    shift_spin_box->setValue(0);
+    temp_hbox->addWidget(shift_spin_box);
+
+    right_vbox->addLayout(temp_hbox);
+
+    //divider control
+    auto *divider_widget = new QWidget(central);
+    temp_hbox = new QHBoxLayout(divider_widget);
+    temp_hbox->addWidget(new QLabel("Divider", divider_widget));
+    auto *divider_spinbox = new QDoubleSpinBox(divider_widget);
+    divider_spinbox->setRange(-100, 100);
+    divider_spinbox->setValue(1);
+    divider_spinbox->setSingleStep(0.001f);
+    divider_spinbox->setDecimals(3);
+    temp_hbox->addWidget(divider_spinbox);
+    temp_hbox->setContentsMargins(0, 0, 0, 0);
+    right_vbox->addWidget(divider_widget);
+
+    temp_hbox = new QHBoxLayout();
+    auto *check_divider = new QCheckBox(central);
+    temp_hbox->addWidget(check_divider);
+    temp_hbox->addWidget(new QLabel("Divider set automatically"));
+
+    check_divider->setChecked(true);
+    divider_widget->setDisabled(true);
+    connect(check_divider, &QCheckBox::toggled, divider_widget, &QWidget::setDisabled);
+
+    right_vbox->addLayout(temp_hbox);
+
+    right_vbox->addStretch();
+
+    // Apply
+    auto *apply_button = new QPushButton("Apply", central);
+    right_vbox->addWidget(apply_button);
+
+    hbox->addLayout(right_vbox);
+
+}
+
+void MainWindow::openImage() {
+    QString file_name = QFileDialog::getOpenFileName(this, tr("Open File"),
+                                                "/home",
+                                                tr("Images (*.png *.xpm *.jpg)"));
+    if (!file_name.isNull()) {
+        image = std::make_unique<QImage>(file_name);
+        image_window->setImage(image.get());
+    }
+}
