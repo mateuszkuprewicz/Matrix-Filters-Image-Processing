@@ -1,9 +1,9 @@
-#include "filter.h"
+#include "rgb_filter.h"
 #include "../../Model/FilterRange/i_filter_region.h"
 #include "../../Model/MatrixFilter/abstract_matrix_filter.h"
 #include <QImage>
 
-std::unique_ptr<QImage> Filter::ApplyFilter(const QImage *input_image, const IFilterRegion *far,
+std::unique_ptr<QImage> RgbFilter::ApplyFilter(const QImage *input_image, const IFilterRegion *far,
          AbstractMatrixFilter *matrix_filter, const RgbChannelsApplication rgbChannels) const {
 
         std::unique_ptr<QImage> resultImage = std::make_unique<QImage>();
@@ -67,7 +67,7 @@ std::unique_ptr<QImage> Filter::ApplyFilter(const QImage *input_image, const IFi
         return resultImage;
 }
 
-Histograms Filter::GetHistograms(const QImage *result_image, const IFilterRegion *far) {
+Histograms RgbFilter::GetHistograms(const QImage *result_image, const IFilterRegion *far) {
         unsigned int red[256] = {};
         unsigned int green[256] = {};
         unsigned int blue[256] = {};

@@ -1,7 +1,7 @@
 #pragma once
 #include "../Model/FilterRange/i_filter_region.h"
 #include "../Model/MatrixFilter/abstract_matrix_filter.h"
-#include "Filters/filter.h"
+#include "Filters/rgb_filter.h"
 
 enum ImageProcessingState {
     Lightness,

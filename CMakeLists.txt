@@ -35,9 +35,12 @@ add_executable(ImageFilters main.cpp
         ImageProcessing/Model/MatrixFilter/own_matrix_filter.h
         ImageProcessing/Controller/image_processing_facade.cpp
         ImageProcessing/Controller/image_processing_facade.h
-        ImageProcessing/Controller/Filters/filter.cpp
-        ImageProcessing/Controller/Filters/filter.h
+        ImageProcessing/Controller/Filters/rgb_filter.cpp
+        ImageProcessing/Controller/Filters/rgb_filter.h
         consts.h
+        ImageProcessing/Controller/Filters/i_filter.h
+        ImageProcessing/Controller/Filters/lightness_filter.cpp
+        ImageProcessing/Controller/Filters/lightness_filter.h
 )
 target_link_libraries(ImageFilters
         Qt::Core
