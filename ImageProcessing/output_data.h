@@ -4,7 +4,9 @@
 
 class OutputData {
 public:
-    OutputData(std::unique_ptr<QImage> image, std::unique_ptr<Histogram> lightness_histogram, std::unique_ptr<Histogram> red_histogram, std::unique_ptr<Histogram> green_histogram, std::unique_ptr<Histogram> blue_histogram);
+    OutputData(std::unique_ptr<QImage> image, std::unique_ptr<Histogram> lightness_histogram,
+        std::unique_ptr<Histogram> red_histogram, std::unique_ptr<Histogram> green_histogram,
+        std::unique_ptr<Histogram> blue_histogram);
 
     std::unique_ptr<QImage> Image;
     std::unique_ptr<Histogram> LightnessHistogram;
