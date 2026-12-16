@@ -36,6 +36,8 @@ private:
     QLabel *g_label = nullptr;
     QLabel *b_label = nullptr;
 
+    bool apply_flag;
+
     std::array<std::array<QDoubleSpinBox*, 3>, 3> own_matrix_spinboxes = {};
     QPoint region_center = QPoint(0, 0);
 };

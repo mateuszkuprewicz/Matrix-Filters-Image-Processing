@@ -17,6 +17,13 @@
 #include "../consts.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
+    apply_flag = false;
+    auto applyIfEnabled = [this]() {
+        if (apply_flag) {
+            applyFilter();
+        }
+    };
+
     QMenu *file = menuBar()->addMenu("&File");
     auto *open = new QAction("&Open", this);
     file->addAction(open);
@@ -95,14 +102,17 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     rgb_channels_hbox->addWidget(green_check);
     rgb_channels_hbox->addWidget(blue_check);
 
-    connect(red_check, &QCheckBox::toggled, this, [this](bool checked) {
+    connect(red_check, &QCheckBox::toggled, this, [this, applyIfEnabled](bool checked) {
         facade.SetRedChannel(checked);
+        applyIfEnabled();
     });
-    connect(green_check, &QCheckBox::toggled, this, [this](bool checked) {
+    connect(green_check, &QCheckBox::toggled, this, [this, applyIfEnabled](bool checked) {
         facade.SetGreenChannel(checked);
+        applyIfEnabled();
     });
-    connect(blue_check, &QCheckBox::toggled, this, [this](bool checked) {
+    connect(blue_check, &QCheckBox::toggled, this, [this, applyIfEnabled](bool checked) {
         facade.SetBlueChannel(checked);
+        applyIfEnabled();
     });
 
     rgbLayout->addLayout(rgb_channels_hbox);
@@ -120,8 +130,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     connect(combo, &QComboBox::currentIndexChanged,
         stack, &QStackedWidget::setCurrentIndex);
-    connect(combo, &QComboBox::currentIndexChanged, this, [this](int index) {
+    connect(combo, &QComboBox::currentIndexChanged, this, [this, applyIfEnabled](int index) {
         facade.ChangeState(index == 0 ? ImageProcessingState::Lightness : ImageProcessingState::Rgb);
+        applyIfEnabled();
     });
 
     hbox->addLayout(left_vbox);
@@ -161,6 +172,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     connect(round_region_button, &QRadioButton::toggled, slider, &QSlider::setEnabled);
     connect(round_region_button, &QRadioButton::toggled, image_window, &ImageWindow::setShowRegion);
     connect(round_region_button, &QRadioButton::toggled, this, [this, slider](bool checked) {
+        apply_flag = checked;
         if (checked) {
             facade.SetFilterRegion(RegionFilterType::round_region);
             facade.SetFilterRegionRadius(static_cast<float>(slider->value()));
@@ -168,16 +180,19 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
         } else {
             facade.SetFilterRegion(RegionFilterType::whole_region);
         }
+        applyFilter();
     });
 
     connect(slider, &QSlider::valueChanged, image_window, &ImageWindow::setRegionRadius);
-    connect(slider, &QSlider::valueChanged, this, [this](int value) {
+    connect(slider, &QSlider::valueChanged, this, [this, applyIfEnabled](int value) {
         facade.SetFilterRegionRadius(static_cast<float>(value));
+        applyIfEnabled();
     });
 
-    connect(image_window, &ImageWindow::centerChanged, this, [this](const QPoint &center) {
+    connect(image_window, &ImageWindow::centerChanged, this, [this, applyIfEnabled](const QPoint &center) {
         region_center = center;
         facade.SetFilterRegionCenter(center.x(), center.y());
+        applyIfEnabled();
     });
 
     // Matrix filter selection
@@ -274,45 +289,50 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
         facade.SetShift(shift_spin_box->value());
     };
 
-    connect(filters_group, &QButtonGroup::buttonToggled, this, [check_divider, updateSelectedFilter](QAbstractButton*, bool checked) {
+    connect(filters_group, &QButtonGroup::buttonToggled, this, [check_divider, updateSelectedFilter, applyIfEnabled](QAbstractButton*, bool checked) {
         if (checked) {
             check_divider->setChecked(true);
             updateSelectedFilter();
+            applyIfEnabled();
         }
     });
 
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             connect(own_matrix_spinboxes[i][j], qOverload<double>(&QDoubleSpinBox::valueChanged),
-                    this, [this, own, check_divider, divider_spinbox, shift_spin_box]() {
+                    this, [this, own, check_divider, divider_spinbox, shift_spin_box, applyIfEnabled]() {
                 if (own->isChecked()) {
                     facade.SetOwnFilterType(readOwnMatrix());
                     facade.SetShift(shift_spin_box->value());
                     if (!check_divider->isChecked()) {
                         facade.SetDivider(static_cast<float>(divider_spinbox->value()));
                     }
+                    applyIfEnabled();
                 }
             });
         }
     }
 
-    connect(shift_spin_box, qOverload<int>(&QSpinBox::valueChanged), this, [this](int value) {
+    connect(shift_spin_box, qOverload<int>(&QSpinBox::valueChanged), this, [this, applyIfEnabled](int value) {
         facade.SetShift(value);
+        applyIfEnabled();
     });
 
-    connect(divider_spinbox, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this, check_divider](double value) {
+    connect(divider_spinbox, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this, check_divider, applyIfEnabled](double value) {
         if (!check_divider->isChecked()) {
             facade.SetDivider(static_cast<float>(value));
+            applyIfEnabled();
         }
     });
 
     connect(check_divider, &QCheckBox::toggled, divider_widget, &QWidget::setDisabled);
-    connect(check_divider, &QCheckBox::toggled, this, [this, divider_spinbox, updateSelectedFilter](bool autoDivider) {
+    connect(check_divider, &QCheckBox::toggled, this, [this, divider_spinbox, updateSelectedFilter, applyIfEnabled](bool autoDivider) {
         if (autoDivider) {
             updateSelectedFilter();
         } else {
             facade.SetDivider(static_cast<float>(divider_spinbox->value()));
         }
+        applyIfEnabled();
     });
 
     right_vbox->addLayout(temp_hbox);
@@ -322,6 +342,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     auto *apply_button = new QPushButton("Apply", central);
     connect(apply_button, &QPushButton::clicked, this, &MainWindow::applyFilter);
     right_vbox->addWidget(apply_button);
+
+    connect(round_region_button, &QRadioButton::toggled, apply_button, &QPushButton::setDisabled);
 
     hbox->addLayout(right_vbox);
 }
