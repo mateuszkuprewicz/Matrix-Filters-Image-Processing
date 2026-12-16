@@ -31,5 +31,6 @@ std::array<std::pair<unsigned int, unsigned int>, 4> RoundRegion::BoundingBox(QS
 }
 
 bool RoundRegion::IsInRegion(unsigned int x, unsigned int y, QSize) const {
+        if (radius < 1) return false;
         return (x - center[0])*(x - center[0]) + (y - center[1])*(y - center[1]) <= radius*radius;
 }
