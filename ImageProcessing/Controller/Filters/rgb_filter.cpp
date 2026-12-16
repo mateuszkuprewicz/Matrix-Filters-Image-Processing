@@ -26,7 +26,7 @@ std::unique_ptr<QImage> RgbFilter::ApplyFilter(const QImage *input_image, const 
 
                         for (int i = -1; i <= 1; i++) {
                                 for (int j = -1; j <= 1; j++) {
-                                        if (y+i < 0 || y+i >= input_image->height() || x+j < 0 || x+j >= input_image->width()) {
+                                        if (static_cast<int>(y)+i < 0 || static_cast<int>(y)+i >= input_image->height() || static_cast<int>(x)+j < 0 || static_cast<int>(x)+j >= input_image->width()) {
                                                 if (rgbChannels.Red)
                                                         redInputPixels[1+i][1+j] = 0;
                                                 if (rgbChannels.Green)

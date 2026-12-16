@@ -174,7 +174,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     connect(slider, &QSlider::valueChanged, image_window, &ImageWindow::setRegionRadius);
     connect(slider, &QSlider::valueChanged, this, [this, applyIfEnabled](int value) {
-        facade.SetFilterRegionRadius(static_cast<float>(value));
+        if (value < 0) value = 0;
+        facade.SetFilterRegionRadius(static_cast<unsigned int>(value));
         applyIfEnabled();
     });
 
@@ -287,7 +288,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
         apply_flag = checked;
         if (checked) {
             facade.SetFilterRegion(RegionFilterType::round_region);
-            facade.SetFilterRegionRadius(static_cast<float>(slider->value()));
+            facade.SetFilterRegionRadius(static_cast<unsigned int>(slider->value()));
             facade.SetFilterRegionCenter(region_center.x(), region_center.y());
             updateSelectedFilter();
             applyFilter();

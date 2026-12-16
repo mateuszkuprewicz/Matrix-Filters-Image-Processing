@@ -13,6 +13,6 @@ std::array<std::pair<unsigned int, unsigned int>, 4> WholeImageRegion::BoundingB
     return { TopLeft, TopRight, BottomLeft, BottomRight };
 }
 
-bool WholeImageRegion::IsInRegion(unsigned int x, unsigned int y, QSize q) const {
+bool WholeImageRegion::IsInRegion(unsigned int , unsigned int , QSize ) const {
     return true;
 }

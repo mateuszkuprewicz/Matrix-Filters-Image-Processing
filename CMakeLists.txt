@@ -48,3 +48,18 @@ target_link_libraries(ImageFilters
         Qt::Widgets
 )
 
+if(MSVC)
+    target_compile_options(ImageFilters PRIVATE
+            /W4
+            /permissive-
+    )
+else()
+    target_compile_options(ImageFilters PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wshadow
+            -Wconversion
+    )
+endif()
+

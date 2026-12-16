@@ -7,7 +7,7 @@
 ImageWindow::ImageWindow(QWidget *parent) : QWidget(parent) {
 }
 
-void ImageWindow::paintEvent(QPaintEvent *event) {
+void ImageWindow::paintEvent(QPaintEvent* ) {
     QPainter painter(this);
     if (image != nullptr) {
         painter.drawImage(0,0, *image);
