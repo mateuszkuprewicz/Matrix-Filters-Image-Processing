@@ -171,17 +171,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     connect(round_region_button, &QRadioButton::toggled, slider, &QSlider::setEnabled);
     connect(round_region_button, &QRadioButton::toggled, image_window, &ImageWindow::setShowRegion);
-    connect(round_region_button, &QRadioButton::toggled, this, [this, slider](bool checked) {
-        apply_flag = checked;
-        if (checked) {
-            facade.SetFilterRegion(RegionFilterType::round_region);
-            facade.SetFilterRegionRadius(static_cast<float>(slider->value()));
-            facade.SetFilterRegionCenter(region_center.x(), region_center.y());
-        } else {
-            facade.SetFilterRegion(RegionFilterType::whole_region);
-        }
-        applyFilter();
-    });
 
     connect(slider, &QSlider::valueChanged, image_window, &ImageWindow::setRegionRadius);
     connect(slider, &QSlider::valueChanged, this, [this, applyIfEnabled](int value) {
@@ -272,7 +261,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     divider_widget->setDisabled(true);
 
     // Facade connections for filters, shift, divider
-    auto updateSelectedFilter = [this, identity, blur, sharpening, bas_relief, edge_detection, own, shift_spin_box]() {
+    auto updateSelectedFilter = [this, identity, blur, sharpening, bas_relief, edge_detection, own,
+                                 shift_spin_box, check_divider, divider_spinbox]() {
         if (identity->isChecked()) {
             facade.SetFilterType(MatrixFilterType::Identity);
         } else if (blur->isChecked()) {
@@ -287,7 +277,27 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
             facade.SetOwnFilterType(readOwnMatrix());
         }
         facade.SetShift(shift_spin_box->value());
+        if (!check_divider->isChecked()) {
+            facade.SetDivider(static_cast<float>(divider_spinbox->value()));
+        }
     };
+
+    connect(round_region_button, &QRadioButton::toggled, this,
+            [this, slider, updateSelectedFilter](bool checked) {
+        apply_flag = checked;
+        if (checked) {
+            facade.SetFilterRegion(RegionFilterType::round_region);
+            facade.SetFilterRegionRadius(static_cast<float>(slider->value()));
+            facade.SetFilterRegionCenter(region_center.x(), region_center.y());
+            updateSelectedFilter();
+            applyFilter();
+        } else {
+            facade.SetFilterRegion(RegionFilterType::whole_region);
+            facade.SetFilterType(MatrixFilterType::Identity);
+            applyFilter();
+            updateSelectedFilter();
+        }
+    });
 
     connect(filters_group, &QButtonGroup::buttonToggled, this, [check_divider, updateSelectedFilter, applyIfEnabled](QAbstractButton*, bool checked) {
         if (checked) {
