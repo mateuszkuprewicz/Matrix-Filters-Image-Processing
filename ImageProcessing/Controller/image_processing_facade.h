@@ -22,6 +22,9 @@ public:
     void SetOwnFilterType(std::array<std::array<float,3>,3> _matrixFilter);
     void SetDivider(float);
     void SetShift(int);
+    void SetRedChannel(bool enabled);
+    void SetGreenChannel(bool enabled);
+    void SetBlueChannel(bool enabled);
 
     void ChangeState(ImageProcessingState);
 

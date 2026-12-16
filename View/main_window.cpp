@@ -73,8 +73,34 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     b_label = new QLabel("Lorem ipsum", central);
     b_label->setPixmap(QPixmap::fromImage(*blue_histogram));
     b_label->setFixedSize(GraphSize);
+
     auto *rgbPage = new QWidget(stack);
     auto *rgbLayout = new QVBoxLayout(rgbPage);
+
+    auto *rgb_channels_hbox = new QHBoxLayout();
+    auto *red_check = new QCheckBox("Red", rgbPage);
+    auto *green_check = new QCheckBox("Green", rgbPage);
+    auto *blue_check = new QCheckBox("Blue", rgbPage);
+
+    red_check->setChecked(true);
+    green_check->setChecked(true);
+    blue_check->setChecked(true);
+
+    rgb_channels_hbox->addWidget(red_check);
+    rgb_channels_hbox->addWidget(green_check);
+    rgb_channels_hbox->addWidget(blue_check);
+
+    connect(red_check, &QCheckBox::toggled, this, [this](bool checked) {
+        facade.SetRedChannel(checked);
+    });
+    connect(green_check, &QCheckBox::toggled, this, [this](bool checked) {
+        facade.SetGreenChannel(checked);
+    });
+    connect(blue_check, &QCheckBox::toggled, this, [this](bool checked) {
+        facade.SetBlueChannel(checked);
+    });
+
+    rgbLayout->addLayout(rgb_channels_hbox);
     rgbLayout->addWidget(r_label);
     rgbLayout->addWidget(g_label);
     rgbLayout->addWidget(b_label);

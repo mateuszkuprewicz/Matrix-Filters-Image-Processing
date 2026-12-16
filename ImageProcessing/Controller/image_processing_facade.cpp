@@ -109,3 +109,15 @@ void ImageProcessingFacade::SetFilterRegionCenter(int x, int y) {
         roundRegion->SetCenter(x, y);
     }
 }
+
+void ImageProcessingFacade::SetRedChannel(bool enabled) {
+    affectedRgbChannels.Red = enabled;
+}
+
+void ImageProcessingFacade::SetGreenChannel(bool enabled) {
+    affectedRgbChannels.Green = enabled;
+}
+
+void ImageProcessingFacade::SetBlueChannel(bool enabled) {
+    affectedRgbChannels.Blue = enabled;
+}
