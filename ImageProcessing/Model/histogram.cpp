@@ -1,8 +1,9 @@
 #include "histogram.h"
-#include "../../../consts.h"
+
+#include "../../consts.h"
 
 std::unique_ptr<QImage> Histogram::GetPixmap() {
-    std::unique_ptr<QImage> graph = std::make_unique<QImage>(GraphSize, QImage::Format_RGB32);
+    std::unique_ptr<QImage> graph = std::make_unique<QImage>(256,256, QImage::Format_RGB32);
     graph->fill(Qt::white);
     float maxForScale = -1;
     for (int i = 0; i < 256; i++) {
@@ -17,3 +18,4 @@ std::unique_ptr<QImage> Histogram::GetPixmap() {
     }
     return graph;
 }
+

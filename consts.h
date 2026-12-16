@@ -1,4 +1,4 @@
 #pragma once
 #include <QSize>
 
-static constexpr QSize GraphSize = QSize(256,256);
+static constexpr QSize GraphSize = QSize(200,200);

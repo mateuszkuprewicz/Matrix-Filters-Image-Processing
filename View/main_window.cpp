@@ -74,6 +74,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     b_label->setPixmap(QPixmap::fromImage(*blue_histogram));
     b_label->setFixedSize(GraphSize);
 
+    lightness_label->setScaledContents(true);
+    r_label->setScaledContents(true);
+    g_label->setScaledContents(true);
+    b_label->setScaledContents(true);
+
     auto *rgbPage = new QWidget(stack);
     auto *rgbLayout = new QVBoxLayout(rgbPage);
 
