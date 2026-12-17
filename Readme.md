@@ -2,7 +2,7 @@
 
 ![usage example](img_filters_usage_example.png)
 
-## Technologies Used and Running the Project
+## Technologies Used
 
 ### Technologies:
 
@@ -12,14 +12,20 @@
 
 ---
 
-### Method 0: Pre-built Release (Windows, Vine)
-Download the last release directory, unzip and run the exe.
+## Running the Project:
 
+### Method 0: Pre-built Release (Windows)
+Download the latest release directory, unzip and run the exe.
+
+---
+
+> **Building from source:** The source code builds on **Windows** and **Linux**.
 ### Method 1: Running via Qt Creator
 1. Install the Qt package along with the **Qt Creator** IDE (using the official *Qt Online Installer*).
 2. Launch Qt Creator.
 3. Select **File -> Open Project** and choose the **`CMakeLists.txt`** file located in the project's root directory.
 4. In the project configuration window, select an available toolset (*Kit*, e.g., *Desktop Qt 6.x / MSVC, MinGW, or GCC*) and click **Configure Project**.
+5. Click the **Run** button.
 
 ---
 
@@ -34,10 +40,14 @@ If you have the Qt package and a compiler with CMake installed without Qt Creato
    cmake -B build -S . -DCMAKE_PREFIX_PATH="C:/Qt/6.x.x/mingw_64"
    ```
 
+   Replace `6.x.x` and the path with your local Qt installation (for example, `"$HOME/Qt/6.x.x/gcc_64"` on Linux with Qt Online Installer, or `"C:/Qt/6.x.x/msvc2022_64"` for MSVC on Windows).
+
+
 3. Build the project:
    ```bash
    cmake --build build
    ```
+4. Run the generated executable in build/ 
 
 ---
 
